@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>星露谷主题长网页 | 电子乌托邦的数据剖析</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang SC","Microsoft Yahei",sans-serif;-webkit-font-smoothing:antialiased}
+body{background:#F5F5F5;padding:10px 0;display:flex;justify-content:center}
+.layout-wrapper{width:100%;max-width:380px;display:flex;flex-direction:column;gap:10px;background:#fff;padding:15px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,0.1)}
+.pixel-box{background:#FFF9E6;border:1px solid #E8D5A0;border-radius:6px;padding:8px;color:#5A442B}
+.top-section{display:flex;flex-direction:column;gap:8px}
+.top-img{width:100%;aspect-ratio:2/1;display:flex;align-items:center;justify-content:center;background:#8B5A2B url("images/top-banner.jpg") center/cover;color:#FFF;font-weight:bold;text-shadow:1px 1px #8B5A2B;border-radius:6px}
+.combined-header-box{padding:12px}
+.combined-title{font-weight:bold;font-size:18px;color:#8B5A2B;text-align:center;margin-bottom:12px}
+.combined-intro .intro-quote,.combined-intro .intro-detail{font-size:13px;line-height:1.7;text-align:justify;color:#5A442B}
+.divider-light{border-top:1px dashed #E8D5A0;margin:10px 0;opacity:.7}
+.row2-section{display:flex;gap:8px}
+.row2-left{flex:1;display:flex;flex-direction:column;gap:8px}
+.row2-left-text{flex:1;display:flex;align-items:center;justify-content:center;font-size:14px;text-align:center;line-height:1.4;min-height:160px}
+.row2-right{flex:1;background:#7A5230 url("images/farm-scene.jpg") center/cover;border-radius:6px;min-height:160px}
+.added-horizontal-img{width:100%;aspect-ratio:16/6;background:#8B5A2B url("images/grandpa-letter.jpg") center/cover;border-radius:6px;border:1px solid #E8D5A0}
+.section-title-main{font-weight:bold;font-size:20px;color:#8B5A2B;text-align:center;margin:12px 0 8px 0}
+.section-title-sub{font-weight:bold;font-size:18px;color:#8B5A2B;text-align:center;margin:16px 0 8px 0}
+.row3-text-box{min-height:120px;display:flex;align-items:center;justify-content:center;font-size:14px;text-align:left;line-height:1.6;padding:12px}
+.row4-flip-section{display:flex;gap:8px}
+.flip-btn-group{flex:1;display:flex;flex-direction:column;gap:8px}
+.flip-btn{flex:1;perspective:1000px;cursor:pointer;touch-action:manipulation;min-height:60px;position:relative}
+.flip-btn::after{content:"👆";position:absolute;top:2px;right:6px;font-size:12px;opacity:.6;animation:tapHint 2s ease-in-out forwards;pointer-events:none}
+@keyframes tapHint{0%{transform:translateY(-3px);opacity:.7}50%{transform:translateY(1px);opacity:.9}100%{opacity:0}}
+.btn-inner{position:relative;width:100%;height:100%;transition:transform .5s ease;transform-style:preserve-3d}
+.flip-btn.active .btn-inner{transform:rotateY(180deg)}
+.btn-front,.btn-back{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;text-align:center;padding:4px}
+.btn-front{background:#F7E8A6;border:1px solid #8B5A2B;color:#8B5A2B}
+.btn-back{background:#8B5A2B;border:1px solid #F7E8A6;color:#FFF;transform:rotateY(180deg)}
+.flip-img{flex:1;background:#7A5230 url("images/game-screenshot.jpg") center/cover;border-radius:6px;min-height:200px;border:1px solid #E8D5A0}
+@import url('https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap');
+.chart-body{font-family:'ZCOOL KuaiLe',cursive,sans-serif;background:#E8D5B5;background-image:repeating-linear-gradient(0deg,transparent,transparent 3px,#D4C4A8 3px,#D4C4A8 6px),repeating-linear-gradient(90deg,transparent,transparent 3px,#D4C4A8 3px,#D4C4A8 6px);background-size:6px 6px;padding:10px 5px;border-radius:6px;border:3px solid #8B7355;box-shadow:3px 3px 0 #5D4E37,inset -2px -2px 0 #D4C4A8,inset 2px 2px 0 #FFF8DC}
+.chart-header{text-align:center;margin-bottom:15px;padding:10px 5px;background:#F5F5DC;border:3px solid #8B7355;box-shadow:3px 3px 0 #5D4E37,inset -2px -2px 0 #D4C4A8,inset 2px 2px 0 #FFF8DC}
+.chart-title{font-size:1.5em;color:#5D4E37;text-shadow:2px 2px 0 #D4C4A8;margin-bottom:5px}
+.chart-subtitle{font-size:.8em;color:#8B7355}
+.chart-panel{background:#F5F5DC;border:3px solid #8B7355;box-shadow:4px 4px 0 #5D4E37,inset -2px -2px 0 #D4C4A8,inset 2px 2px 0 #FFF8DC;overflow:hidden;margin-bottom:15px}
+.chart-list-container{padding:3px}
+.chart-list-item{display:flex;align-items:center;background:#F5F5DC;border:2px solid #A08060;margin-bottom:3px;padding:4px 8px;height:40px;cursor:pointer;transition:all .1s;position:relative}
+.chart-list-item:hover{background:#E8D5B5;border-color:#8B7355}
+.chart-list-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:#A08060;border-right:1px solid #8B7355}
+.chart-month-label{width:60px;font-weight:bold;color:#5D4E37;font-size:.9em;padding-left:8px;z-index:2}
+.chart-month-label.year-2026{color:#B85450}
+.chart-hearts-container{flex:1;display:flex;gap:1px;padding:0 8px}
+.chart-pixel-heart{width:14px;height:12px;position:relative;image-rendering:pixelated}
+.chart-pixel-heart.filled::after{content:'';position:absolute;width:2px;height:2px;background:transparent;box-shadow:6px 0 #8B0000,10px 0 #8B0000,4px 2px #8B0000,6px 2px #E74C3C,8px 2px #E74C3C,10px 2px #E74C3C,12px 2px #8B0000,2px 4px #8B0000,4px 4px #E74C3C,6px 4px #FF6B6B,8px 4px #FF6B6B,10px 4px #FF6B6B,12px 4px #E74C3C,14px 4px #8B0000,2px 6px #8B0000,4px 6px #E74C3C,6px 6px #FF6B6B,8px 6px #FF6B6B,10px 6px #FF6B6B,12px 6px #E74C3C,14px 6px #8B0000,4px 8px #8B0000,6px 8px #E74C3C,8px 8px #FF6B6B,10px 8px #E74C3C,12px 8px #8B0000,6px 10px #8B0000,8px 10px #E74C3C,10px 10px #8B0000,8px 12px #8B0000;transform:scale(.8);transform-origin:top left}
+.chart-pixel-heart.empty::after{content:'';position:absolute;width:2px;height:2px;background:transparent;box-shadow:6px 0 #7F8C8D,10px 0 #7F8C8D,4px 2px #7F8C8D,6px 2px #BDC3C7,8px 2px #BDC3C7,10px 2px #BDC3C7,12px 2px #7F8C8D,2px 4px #7F8C8D,4px 4px #BDC3C7,6px 4px #D5DBDB,8px 4px #D5DBDB,10px 4px #D5DBDB,12px 4px #BDC3C7,14px 4px #7F8C8D,2px 6px #7F8C8D,4px 6px #BDC3C7,6px 6px #D5DBDB,8px 6px #D5DBDB,10px 6px #D5DBDB,12px 6px #BDC3C7,14px 6px #7F8C8D,4px 8px #7F8C8D,6px 8px #BDC3C7,8px 8px #D5DBDB,10px 8px #BDC3C7,12px 8px #7F8C8D,6px 10px #7F8C8D,8px 10px #BDC3C7,10px 10px #7F8C8D,8px 12px #7F8C8D;opacity:.6;transform:scale(.8);transform-origin:top left}
+.chart-value-display{width:70px;text-align:right;font-weight:bold;color:#5D4E37;font-size:.8em;padding-right:5px}
+.chart-stats-panel{margin-top:15px;background:#F5F5DC;border:3px solid #8B7355;box-shadow:4px 4px 0 #5D4E37,inset -2px -2px 0 #D4C4A8,inset 2px 2px 0 #FFF8DC;padding:10px 8px}
+.chart-stats-grid{display:flex;flex-direction:column;gap:10px}
+.chart-stat-item{text-align:center;padding:8px 15px;background:#E8D5B5;border:2px solid #A08060;border-radius:4px}
+.chart-stat-number{font-size:1.4em;font-weight:900;color:#B85450;text-shadow:1px 1px 0 #D4C4A8}
+.chart-stat-label{font-size:.8em;color:#5D4E37;margin-top:4px}
+.chart-tooltip{position:fixed;background:#2C3E50;border:2px solid #F5F5DC;box-shadow:3px 3px 0 rgba(0,0,0,0.5);color:#F5F5DC;padding:6px 10px;font-size:.8em;pointer-events:none;opacity:0;transition:opacity .2s;z-index:1000;font-family:'ZCOOL KuaiLe',cursive;max-width:180px;border-radius:3px}
+.chart-info-text{text-align:center;margin-top:10px;color:#8B7355;font-size:.8em}
+@media(max-width:375px){.chart-title{font-size:1.3em}.chart-pixel-heart{width:12px;height:10px}.chart-pixel-heart.filled::after,.chart-pixel-heart.empty::after{transform:scale(.7)}.chart-month-label{width:50px;font-size:.8em}.chart-value-display{width:60px;font-size:.75em}.chart-stat-number{font-size:1.2em}}
+.divider-line{width:100%;height:1px;background:#E8D5A0;margin:5px 0}
+.full-width-img{width:100%;aspect-ratio:16/9;background:#7A5230 url("images/landscape.jpg") center/cover;border-radius:6px;border:1px solid #E8D5A0}
+.full-width-text{min-height:100px;display:flex;align-items:center;justify-content:center;font-size:14px;text-align:center;line-height:1.6;padding:10px}
+.row8-grid{padding:8px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:5px;min-height:200px}
+.grid-item{border:1px solid #8B5A2B;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;text-align:center;background-size:cover;background-position:center;position:relative;color:#FFF;text-shadow:1px 1px #8B5A2B;font-weight:bold;min-height:50px;background-color:#8B5A2B}
+.grid-item:active::after,.grid-item:hover::after{content:attr(data-tip);position:absolute;top:-30px;left:50%;transform:translateX(-50%);padding:4px 8px;background:#8B5A2B;color:#FFF;font-size:12px;white-space:nowrap;z-index:10;border-radius:2px}
+.grid-item:nth-child(1){background-image:url("images/npc-haley.jpg")}
+.grid-item:nth-child(2){background-image:url("images/npc-leah.jpg")}
+.grid-item:nth-child(3){background-image:url("images/npc-maru.jpg")}
+.grid-item:nth-child(4){background-image:url("images/npc-penny.jpg")}
+.grid-item:nth-child(5){background-image:url("images/npc-sam.jpg")}
+.grid-item:nth-child(6){background-image:url("images/npc-emily.jpg")}
+.grid-item:nth-child(7){background-image:url("images/npc-sebastian.jpg")}
+.grid-item:nth-child(8){background-image:url("images/npc-shane.jpg")}
+.grid-item:nth-child(9){background-image:url("images/npc-abigail.jpg")}
+.grid-item:nth-child(10){background-image:url("images/npc-alex.jpg")}
+.grid-item:nth-child(11){background-image:url("images/npc-elliott.jpg")}
+.grid-item:nth-child(12){background-image:url("images/npc-harvey.jpg")}
+.row7-chart{min-height:100px;display:flex;align-items:center;justify-content:center;font-size:14px;text-align:center;line-height:1.5}
+.row9-section{display:flex;gap:8px}
+.wordcloud{flex:7;display:flex;align-items:center;justify-content:center;background:#6B4423 url("images/wordcloud.png") center/contain no-repeat;color:#FFF;font-weight:bold;text-shadow:1px 1px #8B5A2B;font-size:14px;border-radius:6px;min-height:180px}
+.row9-text{flex:3;display:flex;align-items:center;justify-content:center;font-size:14px;text-align:center;line-height:1.5;padding:4px}
+.row10-text{min-height:80px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;color:#8B5A2B;text-align:center;line-height:1.4}
+.cake-chart-box{width:100%;height:380px;border-radius:6px;overflow:hidden;position:relative;background:#fff;border:1px solid #E8D5A0}
+.row11-imgs{display:flex;flex-direction:column;gap:8px;padding:0!important;width:100%}
+.bottom-img{width:100%;height:auto;border:1px solid #8B5A2B;border-radius:4px;background:#FFF9E6}
+.bottom-img:nth-child(1){background:#7A5230 url("images/farm-full.jpg") center/cover;aspect-ratio:16/9}
+.bottom-img:nth-child(2){background:#5A3A1A url("images/stardew-logo.jpg") center/cover;padding-top:35%}
+.row12-text{min-height:90px;display:flex;align-items:center;justify-content:center;font-size:14px;text-align:center;line-height:1.6}
+#cakeChart *{margin:0;padding:0;box-sizing:border-box}
+#cakeChart{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;touch-action:manipulation}
+#cakeChart .loading{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#8b7355;font-size:16px;font-weight:bold}
+#cakeChart #info{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,0.95);padding:8px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,0.08);text-align:center;backdrop-filter:blur(10px);z-index:100;border:1px solid rgba(210,180,140,0.3);width:85%;max-width:320px}
+#cakeChart h1{color:#6b5b4f;font-size:16px;margin-bottom:2px;font-weight:700}
+#cakeChart .subtitle{color:#a09080;display:block;font-size:11px}
+#cakeChart #tooltip{position:absolute;background:rgba(255,255,255,0.98);padding:6px 10px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,0.15);pointer-events:none;opacity:0;transition:opacity .3s;z-index:1000;border:1px solid #d4c4b0;max-width:180px;font-size:12px}
+#cakeChart #tooltip h3{color:#6b5b4f;font-size:12px;margin-bottom:2px}
+#cakeChart #tooltip p{color:#8b7355;font-size:11px;font-weight:bold}
+#cakeChart .legend{position:absolute;bottom:10px;left:10px;background:rgba(255,255,255,0.95);padding:8px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,0.08);backdrop-filter:blur(10px);border:1px solid rgba(210,180,140,0.3);max-width:160px}
+#cakeChart .legend-item{display:flex;align-items:center;margin:4px 0;font-size:10px;color:#6b5b4f}
+#cakeChart .legend-color{width:12px;height:12px;border-radius:3px;margin-right:6px}
+#cakeChart .controls{position:absolute;bottom:10px;right:10px;background:rgba(255,255,250,0.95);padding:6px 8px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,0.08);backdrop-filter:blur(10px);color:#6b5b4f;font-size:9px;border:1px solid rgba(210,180,140,0.3);max-width:110px}
+#cakeChart .controls p{margin:2px 0}
+.survey-chart-box{padding:12px 8px;background:linear-gradient(135deg,#87CEEB 0%,#98D8C8 100%);border-radius:8px;border:2px solid #8B7355}
+.survey-container{width:100%;background:rgba(255,253,245,0.95);border-radius:10px;padding:12px 8px;border:3px solid #8B7355;font-family:'ZCOOL KuaiLe',cursive,sans-serif}
+.survey-title{text-align:center;color:#5C4033;font-size:16px;margin-bottom:4px;font-weight:bold}
+.survey-subtitle{text-align:center;color:#8B7355;font-size:12px;margin-bottom:12px}
+.survey-chart-container{display:flex;flex-direction:column;gap:10px}
+.survey-bar-row{position:relative;background:rgba(139,115,85,0.1);border-radius:10px;padding:10px;border:2px solid #D4C4A8;cursor:pointer}
+.survey-bar-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.survey-bar-title{font-size:13px;color:#5C4033;font-weight:bold}
+.survey-bar-desc{font-size:10px;color:#8B7355}
+.survey-percentage-label{font-size:14px;color:#5C4033;font-weight:bold;opacity:0;animation:fadeIn 1s ease forwards}
+.survey-bar-track{position:relative;height:32px;background:rgba(139,115,85,0.15);border-radius:16px;overflow:visible;border:2px solid rgba(139,115,85,0.3)}
+.survey-bar-fill{position:absolute;left:0;top:50%;transform:translateY(-50%);height:22px;border-radius:11px;width:0%;animation:fillBar 2s ease-out forwards;box-shadow:inset 0 1px 3px rgba(255,255,255,0.4);display:flex;align-items:center;justify-content:flex-end;padding-right:6px}
+.survey-chicken-end{position:absolute;right:-14px;top:50%;transform:translateY(-50%);width:28px;height:28px;image-rendering:pixelated;filter:drop-shadow(1px 1px 1px rgba(0,0,0,0.3));animation:bounce 2s infinite;z-index:10}
+.survey-bar-row:nth-child(1) .survey-bar-fill{background:linear-gradient(90deg,#7CB342 0%,#9CCC65 100%);animation-delay:.2s}
+.survey-bar-row:nth-child(1) .survey-percentage-label{color:#558B2F;animation-delay:1s}
+.survey-bar-row:nth-child(2) .survey-bar-fill{background:linear-gradient(90deg,#E53935 0%,#FF7043 100%);animation-delay:.4s}
+.survey-bar-row:nth-child(2) .survey-percentage-label{color:#C62828;animation-delay:1.2s}
+.survey-bar-row:nth-child(3) .survey-bar-fill{background:linear-gradient(90deg,#1E88E5 0%,#42A5F5 100%);animation-delay:.6s}
+.survey-bar-row:nth-child(3) .survey-percentage-label{color:#1565C0;animation-delay:1.4s}
+.survey-bar-row:nth-child(4) .survey-bar-fill{background:linear-gradient(90deg,#FFA000 0%,#FFCA28 100%);animation-delay:.8s}
+.survey-bar-row:nth-child(4) .survey-percentage-label{color:#FF6F00;animation-delay:1.6s}
+@keyframes fillBar{to{width:var(--target-width)}}
+@keyframes fadeIn{to{opacity:1}}
+@keyframes bounce{0%,100%{transform:translateY(-50%) translateY(0)}50%{transform:translateY(-50%) translateY(-3px)}}
+.sales-chart-container{max-width:100%;margin:0 auto;background:#fff9e6;border:3px solid #d4a553;border-radius:10px;padding:15px;box-shadow:0 6px 0 #c19240}
+.sales-chart-title{text-align:center;font-size:20px;font-weight:bold;color:#b57d2c;margin-bottom:4px;text-shadow:1px 1px 0 #ffe082}
+.sales-chart-subtitle{text-align:center;font-size:12px;color:#8d6a28;margin-bottom:15px}
+.sales-chart-box{background:#fff;border:2px solid #d4a553;border-radius:6px;padding:10px;box-shadow:0 3px 0 #c19240}
+.sales-chart-box canvas{width:100%!important;height:280px!important}
+.sales-chart-info{text-align:center;margin-top:10px;font-size:11px;color:#8d6a28}
+.balance-section-wrapper{position:relative;background-color:#F5F0E6;border-radius:6px;overflow:hidden;padding:20px 10px;min-height:500px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.balance-section-wrapper .star{position:absolute;color:#FFD700;font-size:12px;opacity:0.4;animation:twinkle 3s ease-in-out infinite}
+.balance-section-wrapper .star:nth-child(1){top:8%;left:8%}
+.balance-section-wrapper .star:nth-child(2){top:12%;right:10%;animation-delay:0.5s}
+.balance-section-wrapper .star:nth-child(3){top:30%;left:5%;animation-delay:1s}
+.balance-section-wrapper .star:nth-child(4){top:25%;right:8%;animation-delay:1.5s}
+.balance-section-wrapper .star:nth-child(5){top:50%;left:3%;animation-delay:2s}
+.balance-section-wrapper .star:nth-child(6){top:55%;right:5%;animation-delay:2.5s}
+@keyframes twinkle{0%,100%{opacity:0.3;transform:scale(1)}50%{opacity:0.7;transform:scale(1.2)}}
+.balance-section-wrapper .balance-container{position:relative;width:100%;max-width:600px;height:auto;aspect-ratio:1.4/1;margin-top:10px}
+.balance-section-wrapper .beam{position:absolute;top:35%;left:12.5%;width:75%;height:6px;background:#8B6914;border-radius:3px;transform:rotate(-5.5deg);z-index:5}
+.balance-section-wrapper .beam::after{content:'';position:absolute;top:1.5px;left:2px;right:2px;height:1.5px;background:#D4A843;border-radius:1px}
+.balance-section-wrapper .pillar{position:absolute;bottom:15%;left:calc(50% - 5px);width:10px;height:50%;background:#5C4033;border:2px solid #3d2b1f;border-radius:3px;z-index:4}
+.balance-section-wrapper .base{position:absolute;bottom:12%;left:calc(50% - 40px);width:80px;height:12px;background:#8B6914;border:2px solid #5C4033;border-radius:3px;z-index:3}
+.balance-section-wrapper .left-side,.balance-section-wrapper .right-side{position:absolute;display:flex;flex-direction:column;align-items:center;z-index:10}
+.balance-section-wrapper .left-side{left:8%;top:40%;width:35%}
+.balance-section-wrapper .hanging-line{width:2px;background:#8B6914}
+.balance-section-wrapper .left-side .hanging-line{height:30px}
+.balance-section-wrapper .data-ball{border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:bold;position:relative;z-index:15;flex-shrink:0}
+.balance-section-wrapper .ball-left{width:100px;height:100px;background:#4A7C59;border:3px solid #2d5a3a;font-size:18px}
+.balance-section-wrapper .ball-right{width:65px;height:65px;background:#8B4513;border:3px solid #5C2E0E;font-size:13px}
+.balance-section-wrapper .label-card{margin-top:10px;padding:8px 16px;border-radius:8px;text-align:center;border:2px solid;max-width:140px}
+.balance-section-wrapper .label-left{background:#E8F5E9;border-color:#4A7C59}
+.balance-section-wrapper .label-right{background:#FFF3E0;border-color:#8B4513}
+.balance-section-wrapper .label-title{font-weight:bold}
+.balance-section-wrapper .label-left .label-title{color:#2d5a3a;font-size:15px}
+.balance-section-wrapper .label-right .label-title{color:#5C2E0E;font-size:14px}
+.balance-section-wrapper .label-note{font-size:11px;margin-top:3px}
+.balance-section-wrapper .label-left .label-note{color:#5a8a6a}
+.balance-section-wrapper .label-right .label-note{color:#A0522D}
+.balance-section-wrapper .right-side{right:10%;top:32%;width:30%}
+.balance-section-wrapper .right-side .hanging-line{height:55px}
+.balance-section-wrapper .data-source-credit{font-size:11px;color:#8B7355;font-style:italic;margin-top:6px;text-align:center}
+@media(max-width:400px){.balance-section-wrapper .ball-left{width:85px;height:85px;font-size:15px}.balance-section-wrapper .ball-right{width:55px;height:55px;font-size:11px}.balance-section-wrapper .label-left .label-title{font-size:13px}.balance-section-wrapper .label-right .label-title{font-size:12px}.balance-section-wrapper .label-note{font-size:10px}.balance-section-wrapper .base{width:60px;left:calc(50% - 30px)}.balance-section-wrapper .right-side .hanging-line{height:45px}}
+@media(max-height:500px){.balance-section-wrapper .balance-container{aspect-ratio:2/1}}
+.panel{max-width:100%;margin:0;background:#fff;border-radius:32px;padding:28px 22px 26px;box-shadow:0 20px 35px -12px rgba(60,40,20,0.25),0 4px 12px rgba(0,0,0,0.08);position:relative;z-index:2;border:1px solid rgba(237,201,118,0.3)}
+.panel::before{content:"";position:absolute;top:0;left:20px;right:20px;height:6px;background:linear-gradient(90deg,#b8dc9c,#f9e0a0,#fbc8cf,#cba8e7);border-radius:0 0 12px 12px;z-index:1}
+.panel::after{content:"🌾👒";position:absolute;top:-10px;left:-8px;font-size:42px;opacity:0.28;transform:rotate(-15deg);pointer-events:none;z-index:0}
+.title-area{text-align:center;margin-bottom:20px}
+.title{font-size:24px;font-weight:800;color:#4a3922;display:inline-flex;align-items:center;gap:6px;text-shadow:2px 2px 6px rgba(255,235,190,0.8)}
+.title span{background:#f7efdb;border-radius:60px;padding:4px 12px;font-size:13px;font-weight:600;color:#b97f48;box-shadow:inset 0 0 0 1px #f5e2be}
+.subtitle{font-size:12px;color:#b68b54;margin-top:8px;border-top:1px dashed #efdfc3;display:inline-block;padding:6px 14px 0;background:#fffef7;border-radius:40px}
+.stat-note{font-size:11px;background:#fef6e6;border-radius:40px;padding:6px 14px;text-align:center;width:fit-content;margin:10px auto 20px;color:#b8742e;box-shadow:inset 0 0 0 1px #f3e2c4;display:flex;align-items:center;gap:6px}
+.chart-wrapper{display:flex;flex-direction:column;gap:38px}
+.chart-title{font-size:17px;font-weight:700;color:#5b3d20;margin-bottom:18px;padding-left:12px;border-left:5px solid #cbb26a;display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,rgba(203,178,106,0.1),transparent);border-radius:0 20px 20px 0}
+.bars{display:flex;align-items:flex-end;justify-content:space-between;height:200px;gap:14px;border-bottom:2px solid #e9dbbc;padding-bottom:12px;margin-bottom:8px;background-image:repeating-linear-gradient(to bottom,rgba(149,115,58,0.05) 0,rgba(149,115,58,0.05) 1px,transparent 1px,transparent 20px);position:relative}
+.bars::before{content:"🌽🌶️🍇";position:absolute;bottom:-18px;right:0;font-size:24px;opacity:0.2;pointer-events:none}
+.bar{flex:1;border-radius:14px 14px 8px 8px;position:relative;cursor:pointer;transition:all 0.25s ease;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.2);min-width:52px;box-shadow:0 2px 8px rgba(0,0,0,0.08);border:1px solid rgba(255,255,210,0.4)}
+.bar:hover{transform:translateY(-6px);filter:brightness(1.02);box-shadow:0 12px 20px rgba(0,0,0,0.15);z-index:5}
+.bar.male{background:linear-gradient(145deg,#85b6ff,#5a94e8)}
+.bar.female{background:linear-gradient(135deg,#ffc0cf,#faa1b6)}
+.bar.age-young{background:linear-gradient(135deg,#ffe0a3,#f5c45e)}
+.bar.age-prime{background:linear-gradient(135deg,#b2e68c,#8bc464)}
+.bar.age-senior{background:linear-gradient(135deg,#ddb5ff,#bf8cf2)}
+.tooltip{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);background:#2f2a1f;color:#ffeecc;padding:6px 14px;border-radius:30px;font-size:12px;font-weight:500;white-space:nowrap;box-shadow:0 6px 12px rgba(0,0,0,0.2);pointer-events:none;z-index:20;backdrop-filter:blur(4px);opacity:0;transition:opacity 0.15s;border:1px solid #f6e2a4}
+.bar:hover .tooltip{opacity:1}
+.label{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;color:#7a541e;background:#fef2e0;padding:4px 12px;border-radius:40px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.05);transition:background 0.2s;z-index:2;border:0.5px solid #f1daae}
+.bar:hover .label{background:#fff6e8;color:#533d1f}
+.bar .percent-value{display:block;font-weight:800;font-size:14px;text-shadow:0 1px 2px rgba(0,0,0,0.4);background:rgba(0,0,0,0.15);padding:2px 7px;border-radius:40px;backdrop-filter:blur(2px)}
+@media (max-width:450px){.bar{font-size:12px;min-width:44px}.label,.tooltip{font-size:10px;padding:3px 8px}.bars{gap:8px;height:180px}.panel::after{font-size:32px;top:-6px;left:-4px}}
+.footer{margin-top:45px;text-align:center;font-size:10px;color:#bf9b6a;border-top:1px dashed #ebddbe;padding-top:16px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.footer span{background:#fcf5e6;padding:4px 14px;border-radius:60px;display:inline-flex;align-items:center;gap:5px;font-weight:500;box-shadow:inset 0 0 0 1px #f7e5c6}
+.insight-text{background:#FEF9E6;border-radius:20px;padding:16px 14px;margin:6px 0 22px 0;border-left:6px solid #cbb26a;font-size:13px;line-height:1.65;color:#5A442B;box-shadow:0 2px 8px rgba(0,0,0,0.02)}
+.insight-dashboard{margin-top:0;margin-bottom:10px;background:#fefcf5;border-radius:28px;overflow:hidden;box-shadow:0 12px 24px rgba(0,0,0,0.05);border:1px solid #e2dac0}
+.insight-dashboard .inner-header{padding:16px 18px 8px;border-bottom:1px solid #ebe3cd}
+.insight-dashboard .inner-header h1{font-size:1.35rem;font-weight:700;background:linear-gradient(135deg,#1B4D3E,#3f7e68);background-clip:text;-webkit-background-clip:text;color:transparent;margin-bottom:4px}
+.insight-dashboard .sub-info{font-size:.75rem;color:#8b7a62;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.insight-dashboard .data-source-badge{background:#ede6d5;border-radius:40px;padding:3px 12px;font-size:.7rem;color:#5a4a2e}
+.insight-dashboard .chart-wrap{padding:12px 10px 5px;background:#fff}
+#mainChartInsight{width:100%;height:340px;background:#fff;border-radius:20px}
+.insight-cards{display:flex;flex-wrap:wrap;gap:12px;padding:8px 16px 22px;background:#fff;border-top:1px solid #f0ebdf}
+.insight-mini-card{flex:1 1 160px;background:#fefaf2;border-radius:20px;padding:12px 10px;border:1px solid #f0e5d2}
+.insight-mini-card .card-label{font-size:.65rem;text-transform:uppercase;font-weight:700;color:#a18f6e;margin-bottom:5px}
+.insight-mini-card .card-number{font-size:1.4rem;font-weight:800;color:#2f6b5a;line-height:1.2}
+.insight-mini-card .card-number small{font-size:.8rem;font-weight:500;color:#b48a5c}
+.insight-mini-card .card-desc{font-size:.7rem;color:#836e4a;border-left:2px solid #decfa6;padding-left:8px;margin-top:6px}
+.insight-footnote{background:#fcf9f2;padding:12px 18px 16px;font-size:.68rem;color:#8e7a5c;border-top:1px solid #ebe3cd;text-align:center;line-height:1.4}
+@media (max-width:450px){.insight-dashboard .inner-header h1{font-size:1.2rem}#mainChartInsight{height:280px}.insight-mini-card .card-number{font-size:1.2rem}.insight-mini-card{padding:8px}}
+.compact-chart-card{background:#FFFDF5;border-radius:24px;border:1px solid #F0E5CE;padding:16px;margin-bottom:10px;box-shadow:0 8px 16px rgba(0,0,0,0.02)}
+.compact-chart-card .chart-header-custom{padding-bottom:8px;margin-bottom:12px;border-bottom:1px solid #F3E7C0}
+.compact-chart-card .main-title-custom h2{font-size:1.25rem;font-weight:700;color:#B87C3A;margin:0;display:inline;background:linear-gradient(135deg,#C1833B,#A5661E);background-clip:text;-webkit-background-clip:text;color:transparent}
+.compact-chart-card .sub-title-custom{font-size:.7rem;color:#C99E6A;margin-left:6px}
+.compact-chart-card .data-source-custom{font-size:.65rem;color:#CBAC82;background:#FFF8EC;display:inline-block;padding:2px 10px;border-radius:30px;margin-top:8px}
+.compact-chart-card #compactChart{width:100%;height:340px;margin:8px 0 12px}
+.compact-chart-card .footer-note-custom{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:.65rem;color:#C29A6B;border-top:1px solid #F2E5CF;padding-top:12px;margin-top:6px}
+@media (max-width:450px){.compact-chart-card #compactChart{height:280px}.compact-chart-card .main-title-custom h2{font-size:1rem}}
+.longterm-chart-container{width:100%;min-height:480px;margin:0 auto;background:#fff9e6;border-radius:16px;padding:12px;border:1px solid #E8D5A0}
+.longterm-chart-container .title{text-align:center;font-size:16px;font-weight:bold;color:#5A442B;margin-bottom:4px}
+.longterm-chart-container .source{text-align:center;font-size:10px;color:#8B7355;margin-bottom:12px}
+.longterm-chart-container .tip{text-align:center;font-size:10px;color:#8B7355;margin-top:8px}
+#longtermPieChart{width:100%;height:420px}
+</style>
+</head>
+<body>
+<div class="layout-wrapper">
+<div class="top-section"><div class="pixel-box top-img"></div><div class="pixel-box combined-header-box"><div class="combined-title">“电子乌托邦”星露谷究竟魔力何在</div><div class="combined-intro"><div class="intro-quote"></div><div class="divider-light"></div><div class="intro-detail"></div></div></div></div>
+
+<!-- 一、开篇：十年长红——从销量数据看星露谷现象级崛起 -->
+<div class="section-title-main">一、十年长红——从销量数据看星露谷现象级崛起</div>
+<div class="pixel-box" style="font-size:14px;line-height:1.7;text-align:justify;padding:14px">2016年2月26日，一款由独立开发者Eric Barone单人耗时四年制作的像素风农场模拟游戏《星露谷物语》正式登陆Steam平台。在当时3A大作泛滥、竞技游戏占据主流市场的环境下，这款没有华丽画面、没有激烈对抗、没有复杂剧情的“小体量”作品并未被行业看好。<br><br>然而，十年后的今天，《星露谷物语》早已突破圈层，成为横跨PC、主机、移动全平台的现象级文化符号。截至2026年2月，游戏全球累计销量突破5000万份，创造了独立游戏史上难以复制的商业奇迹。它不仅是一款游戏，更成为当代年轻人逃离内卷、缓解焦虑、寻找内心平静的“电子乌托邦”。本文数据可视化，深度剖析《星露谷物语》的成功密码，解读它为何能在十年间持续征服全球玩家。</div>
+<div class="pixel-box row3-text-box">与大多数游戏“发售即巅峰、半年快速降温”的规律不同，《星露谷物语》呈现出独特的“逆生长”趋势：发售时间越久，玩家越多、销量越高、热度越稳。从首发三个月突破100万份，到十周年突破5000万份，《星露谷物语》的销量增长曲线几乎从未停止上扬，甚至在发售六年后、七年后依旧保持百万级的年增量。</div>
+<div class="pixel-box sales-chart-container"><div class="sales-chart-title">星露谷物语 全球销量趋势</div><div class="sales-chart-subtitle">Stardew Valley Sales Trend</div><div class="sales-chart-box"><canvas id="salesChart"></canvas></div><div class="sales-chart-info">鼠标悬停数据点查看详细销量 | 数据来源：官方公开销量</div></div>
+
+<!-- 二、用户画像：谁在拥抱电子田园？市场与玩家全景解析 -->
+<div class="section-title-main">二、用户画像：谁在拥抱电子田园？市场与玩家全景解析</div>
+<div class="pixel-box" style="font-size:14px;line-height:1.7;text-align:justify;padding:14px;font-weight:bold">1. 市场表现：口碑与热度双丰收的治愈标杆</div>
+<div class="pixel-box" style="font-size:14px;line-height:1.7;text-align:justify;padding:14px">如果说销量印证了《星露谷物语》的商业成功，那么口碑与玩家粘性数据，则真正展现了它跨越十年的长尾魅力。Steam平台上，本作以超5万条评测、98%的满分级好评率，稳居平台口碑第一梯队；全玩家人均214小时的平均游戏时长，换算下来等同于不间断游玩9天，足以证明玩家对其内容的极致沉迷与认可。</div>
+<div class="row4-flip-section"><div class="flip-btn-group"><div class="flip-btn"><div class="btn-inner"><div class="btn-front">平均游戏时长</div><div class="btn-back">214 小时</div></div></div><div class="flip-btn"><div class="btn-inner"><div class="btn-front">好评率</div><div class="btn-back">98%</div></div></div><div class="flip-btn"><div class="btn-inner"><div class="btn-front">全平台总销量</div><div class="btn-back">5000万份</div></div></div></div><div class="flip-img"></div></div>
+<div class="pixel-box" style="font-size:14px;line-height:1.7;text-align:justify;padding:14px">游戏近一年来日均活跃人数稳定维持在8.7万至14.3万高位，即便发售多年，每次大型版本迭代，依然能掀起玩家回归热潮，实现在线数据大幅跃升。这一组数据背后，藏着星露谷最核心的竞争力：它早已不是一款单纯通关即弃的单机游戏，而是无数玩家愿意长期停留、反复回归的数字精神乌托邦。</div>
+<div class="pixel-box chart-wrapper"><div class="chart-container"><div class="chart-body"><div class="chart-header"><h1 class="chart-title">农场人口普查</h1><p class="chart-subtitle">每月平均在线玩家统计</p></div><div class="chart-panel"><div class="chart-list-container" id="chartListContainer"></div></div><div class="chart-stats-panel"><div class="chart-stats-grid"><div class="chart-stat-item"><div class="chart-stat-number" id="maxVal">-</div><div class="chart-stat-label">最高人数</div></div><div class="chart-stat-item"><div class="chart-stat-number" id="avgVal">-</div><div class="chart-stat-label">平均人数</div></div><div class="chart-stat-item"><div class="chart-stat-number" id="countVal">12</div><div class="chart-stat-label">统计月数</div></div></div></div><div class="chart-info-text">每颗 ❤️ 代表约 14,000 名在线玩家</div></div></div></div>
+<div class="chart-tooltip" id="chartTooltip"></div>
+
+<div class="pixel-box" style="font-size:14px;line-height:1.7;text-align:justify;padding:14px;font-weight:bold">2. 玩家结构：性别均衡、青年为主的数字农夫群像</div>
+<div class="pixel-box" style="font-size:14px;line-height:1.6;text-align:center;padding:12px 14px;">星露谷物语并没有偏向某一年龄段或性别，而是以“治愈”“创造”“自由”为核心，形成了一个多元化的玩家社区。这种广谱吸引力也是它长期保持热度的原因之一。</div>
+<div class="pixel-box" style="font-size:14px;line-height:1.7;text-align:justify;padding:14px">男性玩家占52%，女性玩家占48%，差异很小。说明《星露谷物语》对不同性别的玩家都有相近的吸引力，游戏在角色设计、社交玩法、种田经营等元素上没有明显偏向，营造了包容的社区氛围。<br><br>玩家年龄高度集中在18–35岁，18岁到35岁这一群体占比高达62%，是游戏的主力军。该年龄段多为大学生和职场青年，拥有较强的自主时间支配能力，且对模拟经营、放松治愈类游戏需求较大。星露谷的低压力、高自由度的特点正好契合他们的娱乐偏好。</div>
+<div class="panel" style="margin-bottom:0;"><div class="title-area"><div class="title">🌾 农场主画像</div><div class="subtitle">✨ 性别 · 年龄分布 ✨</div></div><div class="stat-note"><span>📊 星露谷社区数据</span><span>🧑‍🌾 2026 春季调查</span></div><div class="chart-wrapper"><div class="chart"><div class="chart-title">👫 性别分布</div><div class="bars"><div class="bar male" style="height:52%"><div class="tooltip">男性玩家 · 占比 52%</div><span class="percent-value">52%</span><div class="label">男 🌾</div></div><div class="bar female" style="height:48%"><div class="tooltip">女性玩家 · 占比 48%</div><span class="percent-value">48%</span><div class="label">女 🍓</div></div></div></div><div class="chart"><div class="chart-title">🎂 年龄分段</div><div class="bars"><div class="bar age-young" style="height:20%"><div class="tooltip">18岁以下 · 占比 20%</div><span class="percent-value">20%</span><div class="label">18岁以下</div></div><div class="bar age-prime" style="height:62%"><div class="tooltip">18～35岁 · 占比 62%</div><span class="percent-value">62%</span><div class="label">18-35岁</div></div><div class="bar age-senior" style="height:18%"><div class="tooltip">35岁以上 · 占比 18%</div><span class="percent-value">18%</span><div class="label">35岁以上</div></div></div></div></div><div class="footer"><span>🌽 数据基于星露谷中文社区 + 全球抽样</span><span>⭐ 祝尼魔的恩赐</span></div></div>
+
+<!-- 三、魔力一：精神治愈——高压时代下的情绪避难所 -->
+<div class="section-title-main">三、魔力一：精神治愈——高压时代下的情绪避难所</div>
+<div class="pixel-box" style="font-size:14px;line-height:1.7;text-align:justify;padding:14px;font-weight:bold">1. 双主线选择：逃离内卷还是拥抱资本？</div>
+<div class="pixel-box" style="font-size:14px;line-height:1.7;text-align:justify;padding:14px">《星露谷物语》拥有两条价值观完全相悖的主线剧情，二者在玩法与叙事上形成鲜明反差。社区中心修复线（农场路线）难度较高，依靠持续的玩家劳动收集资源、修复小镇社区中心，该路线舍弃了资本捷径，依靠玩家亲手建设的小镇，承载了去商业化、依靠玩家温情治愈的田园乌托邦内核。而加入Joja超市（商业路线）的玩家，仅需积累金币即可通过购买的方式完成小镇修缮，无需深度体验游戏内容，复刻了现实社会金钱万能、效率至上的资本内容与秩序。<br><br>根据Steam 2026年官方成就数据显示，游戏全球玩家完成率为33.8%，而难度更低的Joja路线完成率仅为10.5%。该数据可得出结论：玩家倾向于选择兼具人文温度的田园建设路线。这一行为差异证明，《星露谷物语》电子乌托邦的独特魔力，在于其构建了区别现实内卷的价值体系，为玩家提供逃离资本、追求自由的动力与精神避难所。</div>
+<div class="pixel-box balance-section-wrapper"><div class="balance-container"><div class="beam"></div><div class="pillar"></div><div class="base"></div><div class="left-side"><div class="hanging-line"></div><div class="data-ball ball-left">33.87%</div><div class="label-card label-left"><div class="label-title">献祭流</div><div class="label-note">共建乌托邦</div></div></div><div class="right-side"><div class="hanging-line"></div><div class="data-ball ball-right">10.51%</div><div class="label-card label-right"><div class="label-title">Joja路线</div><div class="label-note">资本商业化</div></div></div></div><div style="text-align:center; margin-top:10px;"><div class="data-source-credit">数据来源：星露谷物语玩家社区统计</div></div></div>
+
+<div class="pixel-box" style="font-size:14px;line-height:1.7;text-align:justify;padding:14px;font-weight:bold">2. 社会背景：青年心理压力与治愈游戏市场共振</div>
+<div class="pixel-box" style="font-size:14px;line-height:1.7;text-align:justify;padding:14px">2023至2025年，国内长期陷入精神内耗的人群占比，从64.0%一路攀升至74.0%；青年群体焦虑与抑郁综合风险检出率，也同步从22.9%稳步上涨至27.1%。细分来看，2024年青年焦虑风险检出率达15.8%，抑郁风险检出率达10.6%，71.3%的成年人长期处于持续性精神内耗状态，而18-34岁的青年群体里，更是有45%的人长期背负高频重度的精神高压。<br><br>现实世界的紧绷、内卷与不确定性，正在不断挤压当代人的心理生存空间。而耐人寻味的是，与焦虑曲线同步上扬的，是休闲治愈游戏市场的体量：2025年整体治愈赛道同比稳健增长9.56%，其中主打慢节奏、低压力的田园模拟经营细分品类，增速高达18.7%，成为整个文娱市场里逆势上涨的亮眼赛道。</div>
+<div class="insight-dashboard"><div class="inner-header"><h1>青年心理健康与治愈类游戏市场的关联数据图</h1><div class="sub-info"><span>青年心理健康趋势 & 休闲治愈类游戏市场动态 (2023–2025)</span><span class="data-source-badge">📊 中科院心理所 & 伽马数据</span></div></div><div class="chart-wrap"><div id="mainChartInsight"></div></div><div class="insight-footnote">🔍 双轴设计：左轴「长期精神内耗人群占比」及「青年焦虑+抑郁综合风险检出率」，右轴「休闲治愈类游戏市场规模（亿元）」</div></div>
+
+<div class="pixel-box" style="font-size:14px;line-height:1.7;text-align:justify;padding:14px;font-weight:bold">3. 同类对比：星露谷何以成为治愈游戏天花板</div>
+<div class="pixel-box" style="font-size:14px;line-height:1.7;text-align:justify;padding:14px">当现实里的人生被KPI、截止日期、社会评价裹挟，人们急需一个可以卸下重担、不用攀比、不怕失败的出口。而以《星露谷物语》为代表的田园治愈游戏，恰好补上了这份空缺——它用可控的农场、安稳的四季、温和的人际，为千万疲惫的灵魂，搭建了一座可以随时落脚的避风港。<br><br>可以清晰看到，《星露谷物语》实现了口碑与商业成绩的双重断层领先：近满分的98%好评率常年霸榜，累计销量更是碾压所有同类竞品，体量几乎是第二名的两倍有余。它跳出了传统治愈游戏的受众桎梏，没有限定年龄、性别与圈层，不依赖强社交绑定、不制造玩法焦虑，仅以「治愈、创造、绝对自由」为内核。在这里，玩家没有必须完成的任务、没有必须追赶的进度，你可以种田、钓鱼、挖矿、社交，也可以什么都不做，只是静静看一场日出日落。</div>
+<div class="compact-chart-card"><div class="chart-header-custom"><div class="main-title-custom"><h2>主流休闲治愈类游戏 · 口碑 & 全球销量对比</h2></div><div class="data-source-custom">📊 数据来源：SteamDB 官方商店真实好评率 ｜ ConcernedApe、任天堂等官方公布累计销量</div></div><div id="compactChart"></div><div class="footer-note-custom"><div><i>🎯 左轴：好评率 (%) — 起始刻度80%</i></div><div><i>📦 右轴：全球销量 (万份) — 星露谷物语突破4100万领跑</i></div></div></div>
+
+<!-- 四、魔力二：玩法自由——无界田园里的多元人生选择 -->
+<div class="section-title-main">四、魔力二：玩法自由——无界田园里的多元人生选择</div>
+<div class="pixel-box" style="font-size:14px;line-height:1.7;text-align:justify;padding:14px;font-weight:bold">1. 玩家偏好：千人千面的自由田园生活</div>
+<div class="pixel-box" style="font-size:14px;line-height:1.7;text-align:justify;padding:14px">从这份玩家偏好调查中不难看出，《星露谷物语》的魔力从来不是某一种玩法的满足，而是它给玩家以松弛自由，以温柔的人情味，为玩家提供了一个精神归属与情绪价值的出口。玩家的玩法高度分化：<br><br>68%的玩家选择“佛系种田/农场经营”，以种植、养殖为核心，追求松弛的慢节奏体验；<br>52%的玩家选择“小镇社交/剧情/社区事件”，以与居民互动、恋爱交友为核心，享受虚拟社区的温情；<br>45%的玩家选择“地图探索/场景收集”，以解锁新区域、收集物品为目标；<br>35%的玩家选择“钓鱼/采矿”，以资源采集为核心。<br><br>这种无规则、无强制的玩法设计，打破了快餐式游戏的“目标焦虑”，让玩家可以按自己的节奏体验游戏，在循序渐进中获得成就感与掌控感。</div>
+<div class="pixel-box survey-chart-box"><div class="survey-container"><div class="survey-title">星露谷玩家偏好调查</div><div class="survey-subtitle">田园乌托邦 · 温暖归属感 · 探索与收集</div><div class="survey-chart-container"><div class="survey-bar-row"><div class="survey-bar-header"><div><div class="survey-bar-title">🚜 农场经营</div><div class="survey-bar-desc">种植 / 酿酒 / 养殖 / 布局</div></div><div class="survey-percentage-label">68%</div></div><div class="survey-bar-track"><div class="survey-bar-fill" style="--target-width:68%;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwBAMAAAClLOS0AAAABGdBTUEAALGPC/xhBQAAACBjSFJNAAB6JgAAgIQAAPoAAACA6AAAdTAAAOpgAAA6mAAAF3CculE8AAAAG1BMVEUAAAD/4a7/2SHdoFnilDv/TiOZTxbCIyNrNxAy1wXBAAAAAXRSTlMAQObYZgAAAMVJREFUeNqt07EKwkAMBuAbu4ZC6dzJtf4gncXBF+gTFIJvUEeLWP/HllzPKupgoz833TckhCSEpzAmvMcB175tW57+ACEjL21/5O/AM0REcryW+RIyzs5BpKQbOAiaZBNgXVUreiC2aEaijjUKjTWWw6gSA0Du8UHIqF2a3Qxo6ABrN0fqdbbSBaOiFhufiBRqlsMHISMAPcQLOAO12GtcEOeIjWqHlI2mvVkOtnOjGk+/j/tcDtF2e366cxdsbWVta51wAxPT5JcrTMmwAAAAAElFTkSuQmCC" class="survey-chicken-end"></div></div></div><div class="survey-bar-row"><div class="survey-bar-header"><div><div class="survey-bar-title">💝 小镇社交</div><div class="survey-bar-desc">NPC好感 / 结婚 / 剧情 / 社区事件</div></div><div class="survey-percentage-label">52%</div></div><div class="survey-bar-track"><div class="survey-bar-fill" style="--target-width:52%;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwBAMAAAClLOS0AAAABGdBTUEAALGPC/xhBQAAACBjSFJNAAB6JgAAgIQAAPoAAACA6AAAdTAAAOpgAAA6mAAAF3CculE8AAAAGFBMVEUAAADTg4F8b2T/KgBPQjqWHBwxJBwQCw+okKs8AAAAAXRSTlMAQObYZgAAAMRJREFUeNqt00EOgkAMBdDZsWbl2kr0AHMCyY+cgHgBUrcGkX9902FEIxupNrMZ3mJK8xvCWzFVWJYD7m2Mkdc/QCjIW2zP/B04QESkwuczX0LB2dkLSTewFzTZ2IvsIo5luaEHUotmJGrrVvaa3lgPo6abAJBn+SAU1C7PbgY0dIC1WyH3OtvBBaOiFhtf+mezCj4IBQHoJW3AANRip3FBmiNOqh1ynTTnZj1Y5kY1nr6+9nM9JJuCsthzD8jWImupdcIDgd/nlCJWoP4AAAAASUVORK5CYII=" class="survey-chicken-end"></div></div></div><div class="survey-bar-row"><div class="survey-bar-header"><div><div class="survey-bar-title">🗺️ 地图探索</div><div class="survey-bar-desc">姜岛 / 矿洞 / 隐秘场景 / 收集</div></div><div class="survey-percentage-label">45%</div></div><div class="survey-bar-track"><div class="survey-bar-fill" style="--target-width:45%;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwBAMAAAClLOS0AAAAG1BMVEUAAAAKMXANQ6BPduN/Hc+Zu//HGP/zbR//sgAHXfZGAAAAAXRSTlMAQObYZgAAAMFJREFUeF6lkkEKwkAMRfUGprXujSdoP4JboReoJQdw070r3brrsf1tBnT9fYQyyRsIn+nmF0t22UliWxrb9xO5myysBlorNw5TfxUFG5yDcA1vBBnBsyZiMI4W0QTPsuCIIgOlwGWe3yYKblthILSGzrlDEZXHCoBIRmiCyf2E7KOwbBJE5sgQXzdIonKOrFn7m9OxNMEcAPxoCzV4iYVWFEyOzvlN8j0EQYxUzipT4wJJJFt7Pixh9694Lb8sSxUfSlGtUxd05qMAAAAASUVORK5CYII=" class="survey-chicken-end"></div></div></div><div class="survey-bar-row"><div class="survey-bar-header"><div><div class="survey-bar-title">⚒️ 钓鱼 / 采矿 / 采集</div><div class="survey-bar-desc">资源收集与生活技能</div></div><div class="survey-percentage-label">35%</div></div><div class="survey-bar-track"><div class="survey-bar-fill" style="--target-width:35%;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAABGdBTUEAAK/INwWK6QAAABtQTFRF/////+54/9kh/7MI/6UA4HQA/1kAwiMjdzcL/I71ZwAAAAF0Uk5TAEDm2GYAAAC9SURBVHjavZXBDoQwCERbKZT//+JNRMex7ma9wJyawlMZC23th/xUe6lkwN3t1CsmGXD3OWcUYGaxrgfYQRgqIn2XiKxMMuDuvXfeQnaElmg2gC3+UM6L0LZtR50lwGIf7zAQTA2gqp2EbOjWGPkAGM5bGDMTEVW9vSQNgIlPT5+LMgAF4MyFwm48rgxAQ8I4nhqcfTVMPsA/W3fJQ9e5qAIwUiPADAr7PvEzAWBjDL/rz31VAmBsHcOrFPgA1rgcljtyIvcAAAAASUVORK5CYII=" class="survey-chicken-end"></div></div></div></div></div></div>
+
+<div class="pixel-box" style="font-size:14px;line-height:1.7;text-align:justify;padding:14px;font-weight:bold">2. 模组生态：玩家创意延长游戏生命力</div>
+<div class="pixel-box" style="font-size:14px;line-height:1.7;text-align:justify;padding:14px">更具生命力的是，游戏开放的模组（MOD）生态，让这款十年老游戏拥有了源源不断的新鲜活力。依托开放的创作权限，全球玩家自发形成庞大的创作社区，诞生了上万个优质原创模组。其中：美化装饰、玩法拓展、剧情扩展、功能优化等类型各有拥趸，共同构筑了无限延伸的星露谷世界。<br><br>玩家用创意为游戏赋予了无限的生命力，让《星露谷物语》永远保持新鲜感，彻底摆脱了普通游戏“版本更新即热度终点”的宿命。</div>
+<div class="pixel-box cake-chart-box" id="cakeChart"></div>
+<div class="pixel-box" style="font-size:14px;line-height:1.7;text-align:justify;padding:14px">通过图表，可以直观的展现玩家最偏爱、使用最广泛的模组方向：农场装饰美化模组（31%）、新玩法拓展模组（28%）、角色剧情扩展模组（19%）、玩法便利优化模组（18%）、其他功能模组（4%）。</div>
+
+<!-- 五、魔力三：情感归属——像素小镇中的温暖与共鸣 -->
+<div class="section-title-main">五、魔力三：情感归属——像素小镇中的温暖与共鸣</div>
+<div class="pixel-box" style="font-size:14px;line-height:1.7;text-align:justify;padding:14px;font-weight:bold">1. 情感关键词：治愈与陪伴是最强共鸣</div>
+<div class="pixel-box" style="font-size:14px;line-height:1.7;text-align:justify;padding:14px">在玩家的评论与社区讨论中，高频出现的关键词，勾勒出了《星露谷物语》最动人的情感内核：治愈、温暖、自由、归属感、温柔、小镇、松弛、陪伴。<br><br>游戏里的每一个NPC都摆脱了工具人的刻板设定，拥有完整的人设、鲜活的性格、真实的人生缺憾与细腻的情绪世界。在这里，没有“必须结婚生子”的人生模板，没有世俗的评判枷锁，每一种生活方式都被尊重、被接纳。</div>
+<div class="divider-line"></div>
+<div class="full-width-img"></div>
+<div class="pixel-box full-width-text">在星露谷的小镇里，每一位居民都带着独有的温柔与故事。他们的话语简单却治愈，藏着生活的感悟、内心的柔软，也藏着我们在现实中渴望的温暖与陪伴。正是这些鲜活又真诚的灵魂，让这片田园乌托邦，拥有了最动人的人情味。</div>
+<div class="row9-section"><div class="pixel-box wordcloud"></div><div class="pixel-box row9-text">在海量玩家评价中，“治愈”“温暖”“自由”“放松”“归属感”成为最高频的关键词</div></div>
+
+<div class="pixel-box" style="font-size:14px;line-height:1.7;text-align:justify;padding:14px;font-weight:bold">2. 留存核心：温暖羁绊让人长久停留</div>
+<div class="pixel-box" style="font-size:14px;line-height:1.7;text-align:justify;padding:14px">从图表数据能明显看出来，情感体验是星露谷最抓人、最让人舍不得退坑的关键。<br><br>在玩家长期留存的原因里，NPC 情感羁绊和虚拟归属感占比很高。小镇里每个村民都有自己的故事，好感剧情、日常互动、专属小事件，慢慢拉近玩家和小镇的距离。<br><br>大家不只是在种地挖矿，更是在这座小镇里收获陪伴感。被居民接纳、被身边角色需要，慢慢产生归属感，在虚拟世界里拥有一段安稳温柔的小生活。<br><br>现实生活压力大、节奏快，而星露谷用温和的人际氛围、细腻的情感设计，给人提供了放松和解压的情绪出口。不靠激烈玩法捆绑，仅凭温暖的情感氛围，就能让人反复回归，这也是星露谷长久不衰的独特情感魔力。</div>
+
+<div class="longterm-chart-container">
+    <div class="title">玩家长期坚守游戏核心动因占比</div>
+    <div class="source">数据源：伽马数据《2025年全球治愈系游戏用户行为白皮书》（样本量n=12460，覆盖PC/主机/移动全平台）</div>
+    <div id="longtermPieChart"></div>
+    <div class="tip">💡 鼠标/手指悬浮查看详细占比 | 同一大类为同色系渐变，更清晰直观</div>
+</div>
+
+<!-- 六、结语：虚拟乌托邦，现实缓冲带 -->
+<div class="section-title-main">六、结语：虚拟乌托邦，现实缓冲带</div>
+<div class="pixel-box row3-text-box">十年长红，《星露谷物语》的爆火，从来都不是偶然的游戏出圈，而是时代情绪的集中投射。在人人内卷、全民焦虑的时代，它为当代青年搭建了一个可触摸、可沉浸、可放松的电子乌托邦。在这里，没有职场的勾心斗角、没有生活的层层压力、没有世俗的严苛标准，只有风禾尽起的田园、温柔纯粹的善意、稳步可控的生活，让每一个疲惫的年轻人都能短暂卸下重担，自由喘息。</div>
+<div class="pixel-box row11-imgs"><div class="bottom-img"></div><div class="bottom-img"></div></div>
+<div class="pixel-box row12-text">但我们也要清醒地认识到：虚拟游戏只能用来调节生活，不能让它影响生活。那些在星露谷里种下的种子、收获的作物、交到的朋友，最终都会变成面对现实的勇气。毕竟，我们在星露谷里追求的田园与自由，最终还是要回到现实里，一点点去实现。<br><br>而这，或许就是《星露谷物语》最动人的魔力——它给了我们一个短暂的乌托邦，却也悄悄给了我们继续前行的力量。</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+new Chart(document.getElementById('salesChart').getContext('2d'),{type:'line',data:{labels:['2016.5','2022.12','2024.2','2024.12','2026.2'],datasets:[{label:'全球销量（万份）',data:[100,2000,3000,4100,5000],backgroundColor:'rgba(255,215,0,0.15)',borderColor:'#d4a553',borderWidth:4,pointBackgroundColor:'#b57d2c',pointBorderColor:'#fff',pointRadius:6,pointHoverRadius:10,tension:0.3,fill:true}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:12,weight:'bold'},color:'#8d6a28',boxWidth:0}},tooltip:{backgroundColor:'#b57d2c',titleColor:'#fff',bodyColor:'#fff',borderColor:'#ffe082',borderWidth:2,padding:10,titleFont:{size:14},bodyFont:{size:13},callbacks:{label:c=>`销量：${c.parsed.y} 万份`}}},scales:{y:{beginAtZero:true,grid:{color:'rgba(0,0,0,0.08)'},ticks:{font:{size:12}},title:{display:true,text:'销量（万份）',font:{size:13,weight:'bold'},color:'#8d6a28'}},x:{grid:{display:false},ticks:{font:{size:12},color:'#8d6a28'}}},animation:{duration:1500,easing:'easeOutQuart'}}});
+document.addEventListener('DOMContentLoaded',function(){const container=document.getElementById('cakeChart');container.innerHTML=`<div class="loading">正在烘焙蛋糕...</div><div id="info"><h1>🍰 核心模组类型占比</h1><p class="subtitle">数据可视化展示</p></div><div id="tooltip"><h3 id="tooltip-title"></h3><p id="tooltip-value"></p></div><div class="legend"><div class="legend-item"><div class="legend-color" style="background:#d4a5a5"></div><span>农场装饰美化 31%</span></div><div class="legend-item"><div class="legend-color" style="background:#a8c4a0"></div><span>新玩法拓展 28%</span></div><div class="legend-item"><div class="legend-color" style="background:#c4b5d4"></div><span>角色剧情扩展 19%</span></div><div class="legend-item"><div class="legend-color" style="background:#e8d4a8"></div><span>玩法便利化 18%</span></div><div class="legend-item"><div class="legend-color" style="background:#b8d4c8"></div><span>其他 4%</span></div></div><div class="controls"><p>🖱️ 左键拖拽旋转</p><p>🖱️ 右键平移</p><p>🖱️ 滚轮缩放</p><p>👆 悬停查看详情</p></div>`;const data=[{n:'农场装饰美化',v:31,c:0xd4a5a5,e:0x8b6b6b,f:'blueberry'},{n:'新玩法拓展',v:28,c:0xa8c4a0,e:0x5a7a52,f:'matcha'},{n:'角色剧情扩展',v:19,c:0xc4b5d4,e:0x6b5b7b,f:'fig'},{n:'玩法便利化',v:18,c:0xe8d4a8,e:0x8b7355,f:'peach'},{n:'其他',v:4,c:0xb8d4c8,e:0x5a8a7a,f:'flower'}];const scene=new THREE.Scene();scene.background=new THREE.Color(0xfaf8f5);scene.fog=new THREE.Fog(0xfaf8f5,10,50);const camera=new THREE.PerspectiveCamera(45,container.clientWidth/container.clientHeight,0.1,1000);camera.position.set(0,12,12);const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setSize(container.clientWidth,container.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));container.appendChild(renderer.domElement);document.querySelector('#cakeChart .loading').style.display='none';const controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=0.08;controls.minDistance=5;controls.maxDistance=22;controls.maxPolarAngle=Math.PI/2.2;scene.add(new THREE.AmbientLight(0xfff8f0,0.5));const dirLight=new THREE.DirectionalLight(0xfff5e6,0.7);dirLight.position.set(8,15,8);dirLight.castShadow=true;dirLight.shadow.mapSize.width=1024;dirLight.shadow.mapSize.height=1024;scene.add(dirLight);scene.add(new THREE.PointLight(0xffe8d8,0.3,20).position.set(-5,10,-5));const plane=new THREE.Mesh(new THREE.PlaneGeometry(50,50),new THREE.ShadowMaterial({opacity:0.08}));plane.rotation.x=-Math.PI/2;plane.position.y=-0.1;plane.receiveShadow=true;scene.add(plane);const base=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.2,0.3,64),new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.8}));base.position.y=-0.15;base.castShadow=true;scene.add(base);const cakeGroup=new THREE.Group();scene.add(cakeGroup);function createFruit(type,pos){const g=new THREE.Group(),s=0.15;const mat=(c,r=0.7)=>new THREE.MeshStandardMaterial({color:c,roughness:r});const add=(geo,m,x=0,y=0,z=0,rx=0,ry=0)=>{const mesh=new THREE.Mesh(geo,m);mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,0);g.add(mesh);};if(type==='blueberry')add(new THREE.BoxGeometry(s*1.8,s*1.8,s*1.8),mat(0x2a4d69));else if(type==='matcha'){const m=mat(0x6b8e23,0.8);add(new THREE.BoxGeometry(s*2,s*0.8,s*0.8),m,0,0,0,0,Math.PI/4);}else if(type==='fig')add(new THREE.BoxGeometry(s*2,s*1.5,s*1.2),mat(0xbc8f8f));else if(type==='peach')add(new THREE.BoxGeometry(s*2,s*2,s*1.8),mat(0xffdab9));else if(type==='flower')add(new THREE.BoxGeometry(s,s,s),mat(0xffff00));g.position.copy(pos);g.position.y+=1;g.castShadow=true;return g;}function createSlice(sa,ea,r,h,color,emissive,fruit){const shape=new THREE.Shape(),gap=0.015;shape.moveTo(0,0);shape.lineTo(Math.cos(sa+gap)*r,Math.sin(sa+gap)*r);for(let i=0;i<=64;i++){const a=sa+gap+(ea-sa-gap*2)*(i/64);shape.lineTo(Math.cos(a)*r,Math.sin(a)*r);}shape.lineTo(Math.cos(ea-gap)*r,Math.sin(ea-gap)*r);shape.lineTo(0,0);const geo=new THREE.ExtrudeGeometry(shape,{steps:1,depth:h,bevelEnabled:true,bevelThickness:0.12,bevelSize:0.12,bevelSegments:8});geo.rotateX(-Math.PI/2);geo.translate(0,h/2,0);geo.computeVertexNormals();const mat=new THREE.MeshStandardMaterial({color,roughness:0.87,metalness:0,emissive,emissiveIntensity:0.015});const mesh=new THREE.Mesh(geo,mat);mesh.castShadow=true;const ma=sa+(ea-sa)/2;cakeGroup.add(createFruit(fruit,new THREE.Vector3(Math.cos(ma)*(r*0.7),0,Math.sin(ma)*(r*0.7))));return mesh;}let ca=0;const slices=[],R=3.2,H=1.4;data.forEach(item=>{const as=(item.v/100)*Math.PI*2,ea=ca+as;const slice=createSlice(ca,ea,R,H,item.c,item.e,item.f);slice.userData={name:item.n,value:item.v,baseColor:new THREE.Color(item.c),baseEmissive:new THREE.Color(item.e)};slices.push(slice);cakeGroup.add(slice);ca+=as;});const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();let hovered=null;const tooltip=document.getElementById('tooltip'),ttTitle=document.getElementById('tooltip-title'),ttVal=document.getElementById('tooltip-value');container.addEventListener('mousemove',function(e){const rect=container.getBoundingClientRect();mouse.x=((e.clientX-rect.left)/container.clientWidth)*2-1;mouse.y=-((e.clientY-rect.top)/container.clientHeight)*2+1;tooltip.style.left=(e.clientX-rect.left+15)+'px';tooltip.style.top=(e.clientY-rect.top+15)+'px';});const TWEEN={t:[],add(x){this.t.push(x)},remove(x){const i=this.t.indexOf(x);if(i>-1)this.t.splice(i,1)},update(t){let i=0;t=t||performance.now();while(i<this.t.length){if(this.t[i].u(t))i++;else this.t.splice(i,1);}},E:{Q:{Out:k=>k*(2-k)},B:{Out:k=>{const s=1.70158;return --k*k*((s+1)*k+s)+1;}}}};TWEEN.Tw=function(o){this.o=o;this.s={};this.e={};this.d=1000;this.st=null;this.ef=TWEEN.E.Q.Out;};TWEEN.Tw.prototype={to(p,d){this.e=p;if(d)this.d=d;return this;},start(t){TWEEN.add(this);this.st=t||performance.now();for(const p in this.e)this.s[p]=this.o[p];return this;},easing(e){this.ef=e;return this;},u(t){let e=(t-this.st)/this.d;e=e>1?1:e;const v=this.ef(e);for(const p in this.e)this.o[p]=this.s[p]+(this.e[p]-this.s[p])*v;return e!==1;}};function animate(){requestAnimationFrame(animate);controls.update();raycaster.setFromCamera(mouse,camera);const hits=raycaster.intersectObjects(slices);if(hits.length>0){const obj=hits[0].object;if(hovered!==obj){if(hovered){new TWEEN.Tw(hovered.position).to({y:0},300).easing(TWEEN.E.Q.Out).start();hovered.material.emissiveIntensity=0.015;hovered.material.color.copy(hovered.userData.baseColor);}hovered=obj;new TWEEN.Tw(hovered.position).to({y:0.3},300).easing(TWEEN.E.B.Out).start();hovered.material.emissiveIntensity=0.04;const c=hovered.userData.baseColor.clone().offsetHSL(0,0,0.06);hovered.material.color.copy(c);tooltip.style.opacity='1';ttTitle.textContent=obj.userData.name;ttVal.textContent=obj.userData.value+'%';}}else{if(hovered){new TWEEN.Tw(hovered.position).to({y:0},300).easing(TWEEN.E.Q.Out).start();hovered.material.emissiveIntensity=0.015;hovered.material.color.copy(hovered.userData.baseColor);hovered=null;tooltip.style.opacity='0';}}TWEEN.update();cakeGroup.rotation.y+=0.0008;renderer.render(scene,camera);}animate();window.addEventListener('resize',()=>{camera.aspect=container.clientWidth/container.clientHeight;camera.updateProjectionMatrix();renderer.setSize(container.clientWidth,container.clientHeight);});});
+document.querySelectorAll('.flip-btn').forEach(btn=>{btn.addEventListener('click',function(){this.classList.toggle('active');});btn.addEventListener('touchstart',function(e){e.preventDefault();this.classList.toggle('active');});});
+const playerData=[{month:'4月',year:'2025',players:98778},{month:'5月',year:'2025',players:88407},{month:'6月',year:'2025',players:93062},{month:'7月',year:'2025',players:142513},{month:'8月',year:'2025',players:122862},{month:'9月',year:'2025',players:101046},{month:'10月',year:'2025',players:107997},{month:'11月',year:'2025',players:87567},{month:'12月',year:'2025',players:96871},{month:'1月',year:'2026',players:119455},{month:'2月',year:'2026',players:93559},{month:'3月',year:'2026',players:112091}];
+const maxP=Math.max(...playerData.map(d=>d.players)),avgP=Math.round(playerData.reduce((a,b)=>a+b.players,0)/playerData.length);document.getElementById('maxVal').textContent=maxP.toLocaleString();document.getElementById('avgVal').textContent=avgP.toLocaleString();
+const HV=14000,MH=10;const ctn=document.getElementById('chartListContainer'),ttp=document.getElementById('chartTooltip');
+function adjTt(e){const tw=ttp.offsetWidth,th=ttp.offsetHeight,ww=window.innerWidth,wh=window.innerHeight;let l=e.clientX+10,t=e.clientY-10;if(l+tw>ww)l=e.clientX-tw-10;if(t+th>wh)t=e.clientY-th-10;if(t<0)t=10;ttp.style.left=l+'px';ttp.style.top=t+'px';}
+playerData.forEach(item=>{const hc=Math.min(Math.round(item.players/HV),MH),ec=MH-hc;const row=document.createElement('div');row.className='chart-list-item';row.innerHTML=`<div class="chart-month-label ${item.year==='2026'?'year-2026':''}">${item.month}</div><div class="chart-hearts-container">${'<div class="chart-pixel-heart filled"></div>'.repeat(hc)}${'<div class="chart-pixel-heart empty"></div>'.repeat(ec)}</div><div class="chart-value-display">${item.players.toLocaleString()}</div>`;row.addEventListener('mouseenter',e=>{const pct=((item.players/maxP)*100).toFixed(1);ttp.innerHTML=`<strong style="color:#FFD700">${item.year}年${item.month}</strong><br>玩家人数:${item.players.toLocaleString()}<br>爱心:${hc}/10 ❤️<br>占比:${pct}%`;ttp.style.opacity='1';adjTt(e);});row.addEventListener('mousemove',adjTt);row.addEventListener('mouseleave',()=>{ttp.style.opacity='0';});row.addEventListener('click',()=>{const rank=playerData.filter(d=>d.players>item.players).length+1;alert(`🌾 ${item.year}年${item.month}详情 🌾\n\n玩家人数:${item.players.toLocaleString()}人\n爱心指数:${hc}/10 ❤️\n排名:第${rank}名`);});ctn.appendChild(row);});
+document.querySelectorAll('.survey-bar-row').forEach(row=>{row.addEventListener('click',function(){const fill=this.querySelector('.survey-bar-fill'),label=this.querySelector('.survey-percentage-label');fill.style.animation='none';label.style.animation='none';setTimeout(()=>{fill.style.animation='';label.style.animation='';},10);});});
+(function(){function adjust(){document.querySelectorAll('.bar').forEach(bar=>{let s=bar.querySelector('.percent-value');if(!s)return;let h=bar.offsetHeight;if(h<28){s.style.background="rgba(0,0,0,0.65)";s.style.padding="2px 4px";s.style.borderRadius="20px";s.style.fontSize="10px";s.style.marginTop="-6px";}else if(h<38){s.style.background="rgba(0,0,0,0.35)";s.style.padding="1px 5px";s.style.borderRadius="20px";s.style.marginTop="0";s.style.fontSize="11px";}else{s.style.background="rgba(0,0,0,0.12)";s.style.padding="2px 7px";s.style.marginTop="0";s.style.fontSize="";}});}
+adjust();let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(adjust,100);});
+let p=document.querySelector('.panel');if(p&&!p.querySelector('.extra-leaf')){let d=document.createElement('div');d.className='extra-leaf';d.innerHTML='🍃🍂';d.style.position='absolute';d.style.bottom='15px';d.style.left='12px';d.style.fontSize='24px';d.style.opacity='0.2';d.style.pointerEvents='none';p.appendChild(d);}})();
+(function(){const years=['2023','2024','2025'];const longTermMentalExhaustion=[64.0,71.3,74.0];const anxietyDepressionRisk=[22.9,26.4,27.1];const cozyGameMarket=[276.00,313.00,342.65];const myChart=echarts.init(document.getElementById('mainChartInsight'));myChart.setOption({tooltip:{trigger:'axis',axisPointer:{type:'shadow'},backgroundColor:'rgba(255,248,235,0.98)',borderColor:'#E9D6B0',borderWidth:1,borderRadius:12,textStyle:{color:'#4a3a28',fontSize:11,lineHeight:1.4},confine:true,extraCssText:'max-width:220px; white-space:normal; word-wrap:break-word;',formatter:function(params){if(!params||!params.length) return '';let res=`<strong>📆 ${params[0].axisValue}</strong><br/>`;for(let i=0;i<params.length;i++){let s=params[i],val=s.value,unit='';if(s.seriesName==='长期精神内耗人群占比'){unit='%';val=val.toFixed(1);}else if(s.seriesName==='青年焦虑+抑郁综合风险检出率'){unit='%';val=val.toFixed(1);}else if(s.seriesName==='休闲治愈类游戏市场规模'){unit='亿元';val=val.toFixed(2);}res+=`${s.marker} ${s.seriesName}：<b>${val}${unit}</b><br/>`;}if(params[0].axisValue==='2024') res+=`<span style="display:inline-block; margin-top:5px; background:#fef2e0; border-radius:14px; padding:2px 6px; font-size:10px;">📌 2024青年高频重度内耗占比达45%</span>`;if(params[0].axisValue==='2025') res+=`<span style="display:inline-block; margin-top:5px; background:#fef2e0; border-radius:14px; padding:2px 6px; font-size:10px;">🎮 2025治愈游戏同比增速+9.56%｜田园类+18.7%</span>`;return res;}},legend:{data:['长期精神内耗人群占比','青年焦虑+抑郁综合风险检出率','休闲治愈类游戏市场规模'],left:'left',top:0,icon:'circle',itemWidth:28,itemHeight:12,textStyle:{color:'#4f6b5c',fontSize:10},backgroundColor:'rgba(250,248,240,0.85)',borderRadius:30,padding:[4,12,4,12],width:'auto'},grid:{left:'8%',right:'9%',top:'18%',bottom:'6%',borderColor:'#e9e0cf',backgroundColor:'#fff'},xAxis:{type:'category',data:years,axisTick:{show:false},axisLine:{lineStyle:{color:'#b8aa86'}},axisLabel:{fontSize:11,fontWeight:500,color:'#4e3e2e'},axisPointer:{show:true,type:'shadow'}},yAxis:[{type:'value',name:'📊 占比 / 风险检出率 (%)',nameTextStyle:{fontSize:10,color:'#3d6e5b'},min:0,max:80,splitLine:{lineStyle:{color:'#eae2d0'}},axisLabel:{formatter:'{value}%',fontSize:10,color:'#5b7a68'},axisLine:{lineStyle:{color:'#679f87'}}},{type:'value',name:'💰 市场规模 (亿元)',nameTextStyle:{fontSize:10,color:'#b87c46'},min:200,max:400,interval:40,splitLine:{show:false},axisLabel:{formatter:'{value} 亿元',fontSize:10,color:'#b87c46'},axisLine:{lineStyle:{color:'#e99743'}}}],series:[{name:'长期精神内耗人群占比',type:'line',data:longTermMentalExhaustion,symbol:'circle',symbolSize:6,lineStyle:{width:2.5,color:'#2E6A5E'},itemStyle:{color:'#2E6A5E',borderColor:'#fff',borderWidth:1.5},label:{show:true,position:'top',formatter:p=>`${p.value.toFixed(1)}%`,fontSize:9,fontWeight:'bold',color:'#236b5a',backgroundColor:'rgba(245,250,240,0.7)',padding:[1,4,1,4],borderRadius:14},yAxisIndex:0},{name:'青年焦虑+抑郁综合风险检出率',type:'line',data:anxietyDepressionRisk,symbol:'diamond',symbolSize:7,lineStyle:{width:2.5,color:'#E48F45',type:'dashed'},itemStyle:{color:'#E48F45',borderColor:'#fff3e6',borderWidth:1.5},label:{show:true,position:'bottom',formatter:p=>`${p.value.toFixed(1)}%`,fontSize:9,fontWeight:'bold',color:'#b56f2e',backgroundColor:'#fff6ef',padding:[1,4,1,4],borderRadius:14},yAxisIndex:0},{name:'休闲治愈类游戏市场规模',type:'bar',data:cozyGameMarket,barWidth:'28%',yAxisIndex:1,itemStyle:{color:'#9ebf7a',borderRadius:[6,6,0,0],label:{show:true,position:'top',formatter:p=>`${p.value.toFixed(1)} 亿元`,fontSize:9,fontWeight:'bold',color:'#6f964b',backgroundColor:'#fefae8',padding:[1,6,1,6],borderRadius:14}}}],backgroundColor:'#fff'});window.addEventListener('resize',()=>myChart.resize());})();
+(function(){const games=['星露谷物语','集合啦！动物森友会','太阳港','光·遇','牧场物语系列'];const positiveRates=[98,94,92,90,86];const salesData=[4100,2050,380,290,820];const chartDom=document.getElementById('compactChart');const myChart=echarts.init(chartDom);myChart.setOption({tooltip:{trigger:'axis',axisPointer:{type:'shadow'},backgroundColor:'rgba(255,248,235,0.96)',borderColor:'#E9D6B0',borderWidth:1,textStyle:{color:'#7B4A2A',fontSize:11,lineHeight:1.4},confine:true,extraCssText:'max-width:200px; white-space:normal; word-wrap:break-word;',formatter:function(params){let gameName=params[0].axisValue;let tooltipStr=`<strong style="color:#AF6F32;">🎮 ${gameName}</strong><br/>`;params.forEach(p=>{if(p.seriesName==='⭐ 好评率') tooltipStr+=`⭐ 好评率：${p.value}%<br/>`;else if(p.seriesName==='📦 全球销量') tooltipStr+=`📦 全球销量：${p.value} 万份<br/>`;});return tooltipStr;}},legend:{orient:'horizontal',left:'left',top:0,icon:'circle',textStyle:{color:'#A87442',fontSize:10},itemWidth:20,itemHeight:10,backgroundColor:'rgba(255,250,235,0.7)',borderRadius:20,padding:[3,10,3,10]},grid:{left:'8%',right:'9%',top:'18%',bottom:'8%',containLabel:false,backgroundColor:'#FFFCF5'},xAxis:{type:'category',data:games,axisTick:{show:false},axisLine:{lineStyle:{color:'#D9BC8C'}},axisLabel:{fontSize:10,fontWeight:500,color:'#9E6F3E',rotate:0,interval:0,margin:8,formatter:function(value){if(value==='牧场物语系列') return'牧场物语\n系列';if(value==='集合啦！动物森友会') return'集合啦！\n动物森友会';return value;},lineHeight:16},axisPointer:{show:true,type:'shadow'},boundaryGap:true},yAxis:[{type:'value',name:'⭐ 好评率 (%)',nameTextStyle:{fontSize:10,color:'#BB7E44'},min:80,max:100,splitLine:{lineStyle:{color:'#F0E2CC',type:'dashed'}},axisLabel:{fontSize:9,color:'#A97740',formatter:'{value}%'},nameGap:35},{type:'value',name:'📦 全球累计销量 (万份)',nameTextStyle:{fontSize:10,color:'#C18148'},min:0,max:4500,splitLine:{show:false},axisLabel:{fontSize:9,color:'#B5733C',formatter:'{value} 万'},nameGap:45,axisLine:{show:true,lineStyle:{color:'#E2C498'}}}],series:[{name:'⭐ 好评率',type:'bar',data:positiveRates,yAxisIndex:0,barWidth:'30%',itemStyle:{color:'#E5B45C',borderRadius:[8,8,0,0]},label:{show:true,position:'top',color:'#C5823A',fontWeight:'bold',fontSize:10,formatter:'{c}%',offset:[0,2],backgroundColor:'rgba(255,245,225,0.8)',padding:[1,4,1,4],borderRadius:12},emphasis:{focus:'series'}},{name:'📦 全球销量',type:'bar',data:salesData,yAxisIndex:1,barWidth:'30%',itemStyle:{color:'#C57F4A',borderRadius:[8,8,0,0]},label:{show:true,position:'top',color:'#B56227',fontWeight:'bold',fontSize:10,formatter:function(params){let val=params.value;return val>=1000?val.toFixed(0)+'万':val+'万';},offset:[0,2],backgroundColor:'rgba(254,245,225,0.85)',padding:[1,4,1,4],borderRadius:12},emphasis:{focus:'series'}}],backgroundColor:'transparent'});window.addEventListener('resize',()=>myChart.resize());})();
+(function(){
+    var pieDom = document.getElementById('longtermPieChart');
+    if(!pieDom) return;
+    var pieChart = echarts.init(pieDom);
+    const mainColors = ['#ff9f40','#f7c540','#f48fb1','#66ccbb','#73b6f7'];
+    const outerColorSet = ['#ffb86c','#ff9f40','#e88324','#fadc8a','#f7c540','#e0ac24','#f4a4c4','#f48fb1','#d9739b','#87e8d0','#66ccbb','#49a694','#a6d1f7','#73b6f7','#5496d9'];
+    const innerData = [
+        { name: '温暖小镇氛围', value: 38.7, itemStyle: { color: mainColors[0], borderColor: '#eeeeee', borderWidth: 2 } },
+        { name: 'NPC深度情感羁绊', value: 26.3, itemStyle: { color: mainColors[1], borderColor: '#eeeeee', borderWidth: 2 } },
+        { name: '虚拟归属感', value: 17.1, itemStyle: { color: mainColors[2], borderColor: '#eeeeee', borderWidth: 2 } },
+        { name: '无压力生活体验', value: 12.5, itemStyle: { color: mainColors[3], borderColor: '#eeeeee', borderWidth: 2 } },
+        { name: '联机社交陪伴', value: 5.4, itemStyle: { color: mainColors[4], borderColor: '#eeeeee', borderWidth: 2 } }
+    ];
+    const outerData = [
+        { name: '四季/节日仪式感', value: 15.2 },{ name: '平和治愈BGM与美术', value: 12.5 },{ name: '烟火气日常细节', value: 11.0 },
+        { name: '角色故事完整立体', value: 11.8 },{ name: '好感/爱心事件共情', value: 8.7 },{ name: '多元婚恋/友谊选择', value: 5.8 },
+        { name: '被小镇居民需要', value: 7.9 },{ name: '农场/家园掌控感', value: 6.0 },{ name: '社区中心集体感', value: 3.2 },
+        { name: '无强制任务/失败惩罚', value: 6.3 },{ name: '慢节奏对抗现实焦虑', value: 4.9 },{ name: '付出即有即时回报', value: 1.3 },
+        { name: '好友共建农场', value: 2.8 },{ name: '多人节日/活动互动', value: 1.6 },{ name: '跨平台联机便利', value: 1.0 }
+    ].map((item, index) => { item.itemStyle = { color: outerColorSet[index], borderColor: '#eeeeee', borderWidth: 2 }; return item; });
+    pieChart.setOption({
+        tooltip: { trigger: 'item', formatter: '{b}<br/>占比：{c}%', backgroundColor: 'rgba(255,255,255,0.98)', textStyle: { fontSize:11 }, borderColor: '#eee', borderWidth:1 },
+        legend: [{ top: 10, left: 'center', textStyle: { fontSize:11 }, data: innerData.map(i => i.name) }],
+        series: [
+            { name: '核心动因', type: 'pie', radius: ['30%', '50%'], center: ['50%', '55%'], data: innerData, label: { fontSize:10 }, labelLine: { length:10, length2:8 } },
+            { name: '细分维度', type: 'pie', radius: ['53%', '80%'], center: ['50%', '55%'], data: outerData, label: { fontSize:9 }, labelLine: { length:12, length2:10 } }
+        ]
+    });
+    window.addEventListener('resize', function(){ pieChart.resize(); });
+})();
+</script>
+</body>
+</html>
